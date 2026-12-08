@@ -1,0 +1,1 @@
+ALTER TABLE "stop" ALTER COLUMN "position" SET DATA TYPE text COLLATE "C";

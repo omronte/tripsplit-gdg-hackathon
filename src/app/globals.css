@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Light-only theme: `dark:` utilities apply only under an explicit .dark class (never set). */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * TripKhata design system — "Travel Journal"
+ * Warm map-paper surfaces, editorial serif headings, saturated postcard accents,
+ * fine ink rules and soft paper shadows.
+ */
+
+@theme inline {
+  /* Brand palette */
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-tangerine: var(--tangerine);
+  --color-pop-yellow: var(--pop-yellow);
+  --color-pop-mint: var(--pop-mint);
+  --color-pop-pink: var(--pop-pink);
+  --color-pop-lilac: var(--pop-lilac);
+  --color-pop-sky: var(--pop-sky);
+  --color-hairline: var(--hairline);
+
+  /* Semantic money colours (always paired with words: "gets" / "owes") */
+  --color-gets: var(--pop-mint);
+  --color-owes: var(--pop-pink);
+
+  /* shadcn semantic tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  /* Typography */
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Soft postcard shadows */
+  --shadow-pop-xs: 0 2px 8px rgb(71 54 35 / 0.1);
+  --shadow-pop-sm: 0 8px 18px rgb(71 54 35 / 0.12);
+  --shadow-pop: 0 14px 30px rgb(71 54 35 / 0.16);
+  --shadow-pop-lg: 0 24px 48px rgb(71 54 35 / 0.18);
+
+  /* Radii */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.75);
+  --radius-4xl: calc(var(--radius) * 2);
+}
+
+:root {
+  --ink: #23372f;
+  --cream: #f4efe3;
+  --paper: #fffdf7;
+  --cobalt: #245b51;
+  --cobalt-deep: #173e36;
+  --tangerine: #df6d3a;
+  --pop-yellow: #e8c56b;
+  --pop-mint: #9bc6ad;
+  --pop-pink: #dc9a91;
+  --pop-lilac: #bbb1cf;
+  --pop-sky: #93bac2;
+  --hairline: #ddd3c1;
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--tangerine);
+  --primary-foreground: var(--ink);
+  --secondary: var(--paper);
+  --secondary-foreground: var(--ink);
+  --muted: #ebe4d5;
+  --muted-foreground: #6f7468;
+  --accent: #ebe4d5;
+  --accent-foreground: var(--ink);
+  --destructive: #d92d20;
+  --border: #cfc4ad;
+  --input: #bbae94;
+  --ring: var(--tangerine);
+
+  /* Expense categories: stay, food, transport, activities, shopping, other */
+  --chart-1: #6a4ce2;
+  --chart-2: #f47230;
+  --chart-3: #2b3fe0;
+  --chart-4: #00b894;
+  --chart-5: #f2a600;
+  --chart-6: #e24d8b;
+
+  --radius: 1.25rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  /* Fieldsets default to min-width: min-content, which lets scrolling rows overflow forms. */
+  fieldset {
+    min-width: 0;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-optical-sizing: auto;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgb(223 109 58 / 0.055), transparent 26rem),
+      radial-gradient(circle at 85% 30%, rgb(36 91 81 / 0.06), transparent 30rem),
+      repeating-linear-gradient(0deg, transparent 0, transparent 27px, rgb(35 55 47 / 0.018) 28px);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+  ::selection {
+    background: var(--pop-yellow);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+}
+
+/* Tactile press: lifts on hover, sinks into its shadow on press. */
+@utility press {
+  transition:
+    translate 120ms ease,
+    box-shadow 120ms ease;
+  &:hover:not(:disabled) {
+    translate: -1px -1px;
+  }
+  &:active:not(:disabled) {
+    translate: 2px 2px;
+    box-shadow: var(--shadow-pop-xs);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      translate: none;
+    }
+  }
+}
+
+/* Money figures line up in columns. */
+@utility money {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Map tiles: a touch warmer and quieter so stickers and the route stand out. */
+.leaflet-tile-pane {
+  filter: saturate(0.55) sepia(0.12) contrast(0.96);
+}
+.leaflet-container {
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@media print {
+  aside,
+  nav,
+  header,
+  .leaflet-control-container {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* Swipeable chip rows: keep scrolling, hide the bar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
