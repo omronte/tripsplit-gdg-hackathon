@@ -29,7 +29,7 @@ export MSYS_NO_PATHCONV=1
 # On Windows the CLI ends lines with a carriage return; strip it from everything.
 az() { command az "$@" | tr -d '\r'; }
 
-SUBSCRIPTION="${SUBSCRIPTION:-9f1432a8-85d6-4150-b5f6-7c25bfdba3c1}"
+SUBSCRIPTION="${SUBSCRIPTION:-$(az account show --query id -o tsv)}"
 # The web app is in India South Central (Hyderabad). The group itself was made
 # in Central India first, and a group cannot change region, so it stays there.
 LOCATION="${LOCATION:-indiasouthcentral}"
