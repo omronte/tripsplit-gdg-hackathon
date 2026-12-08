@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# TripKhata on Azure — the web app, created or brought up to date.
+# TripSplit on Azure — the web app, created or brought up to date.
 # Re-runnable: what exists is updated, what is missing is made.
 #
 #   bash infra/azure/provision.sh
 #
 # Needs `az login`, and two files that are never committed:
-#   - $SECRETS (default ../tripkhata-secrets/azure.env): AUTH_SECRET, and the
+#   - $SECRETS (default ../tripsplit-secrets/azure.env): AUTH_SECRET, and the
 #     Neon addresses DATABASE_URL (pooled, "-pooler") and DATABASE_URL_UNPOOLED
 #     (direct, used by the start-up migrations)
 #   - .env.local: AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, ANTHROPIC_API_KEY (each optional)
@@ -34,13 +34,13 @@ SUBSCRIPTION="${SUBSCRIPTION:-9f1432a8-85d6-4150-b5f6-7c25bfdba3c1}"
 # in Central India first, and a group cannot change region, so it stays there.
 LOCATION="${LOCATION:-indiasouthcentral}"
 RG_LOCATION=centralindia
-RG=rg-tripkhata
+RG=rg-tripsplit
 APP=tripsplit-gdg
-PLAN=asp-tripkhata
+PLAN=asp-tripsplit
 SKU="${SKU:-F1}"
-TAGS=(app=tripkhata env=production)
+TAGS=(app=tripsplit env=production)
 
-SECRETS="${SECRETS:-../tripkhata-secrets/azure.env}"
+SECRETS="${SECRETS:-../tripsplit-secrets/azure.env}"
 [ -f "$SECRETS" ] || { echo "Missing $SECRETS (AUTH_SECRET, DATABASE_URL, DATABASE_URL_UNPOOLED)" >&2; exit 1; }
 set -a; . "$SECRETS"; set +a
 : "${AUTH_SECRET:?missing from $SECRETS}" "${DATABASE_URL:?missing from $SECRETS}" "${DATABASE_URL_UNPOOLED:?missing from $SECRETS}"

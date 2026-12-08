@@ -7,7 +7,7 @@
 #   bash scripts/azure/wsl-build.sh <src.tar> <release-id> <out.zip>
 set -euo pipefail
 SRC_TAR="$1" RELEASE="$2" OUT_ZIP="$3"
-B="$HOME/tripkhata-build"
+B="$HOME/tripsplit-build"
 rm -rf "$B" && mkdir -p "$B"
 tar -xf "$SRC_TAR" -C "$B"
 cd "$B"

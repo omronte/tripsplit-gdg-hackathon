@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const [outDir, base = "http://localhost:3100"] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
-const profile = join(process.env.TEMP ?? ".", "tripkhata-shots-profile");
+const profile = join(process.env.TEMP ?? ".", "tripsplit-shots-profile");
 rmSync(profile, { recursive: true, force: true });
 const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", [
   "--headless=new",

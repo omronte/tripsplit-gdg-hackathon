@@ -1,5 +1,5 @@
 #!/bin/sh
-# Azure App Service's startup command for TripKhata (package.sh puts it at the
+# Azure App Service's startup command for TripSplit (package.sh puts it at the
 # top of the upload).
 #
 # 1. Bring the database up to this release's schema. If that fails the server

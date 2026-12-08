@@ -6,7 +6,7 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 
 const [
-  out = "docs/demo/tripkhata-demo.webm",
+  out = "docs/demo/tripsplit-demo.webm",
   base = "http://localhost:3000",
   ffmpegPath = "ffmpeg",
 ] = process.argv.slice(2);
@@ -15,7 +15,7 @@ const H = 720;
 const FPS = 25;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const profile = join(process.env.TEMP ?? ".", "tripkhata-video-profile");
+const profile = join(process.env.TEMP ?? ".", "tripsplit-video-profile");
 rmSync(profile, { recursive: true, force: true });
 const chrome = spawn("C:/Program Files/Google/Chrome/Application/chrome.exe", [
   "--headless=new",
@@ -166,7 +166,7 @@ await send("Page.startScreencast", {
 // 1. Landing
 await go(`${base}/`, 2000);
 recording = true;
-await caption("TripKhata — plan the route together, split the bill, settle fair");
+await caption("TripSplit — plan the route together, split the bill, settle fair");
 await sleep(3500);
 await scrollTo(500, 2500);
 

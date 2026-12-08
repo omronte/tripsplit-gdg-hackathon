@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build TripKhata and zip what Azure App Service runs. Run on Linux (WSL on
+# Build TripSplit and zip what Azure App Service runs. Run on Linux (WSL on
 # Windows; deploy.sh does this) so the native image library in the bundle
 # (sharp) is the Linux one App Service needs.
 #

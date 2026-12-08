@@ -1,198 +1,410 @@
-import {
-  ArrowRight,
-  ChartPie,
-  HandCoins,
-  Map as MapIcon,
-  Radio,
-  Sparkles,
-  TrainFront,
-  UserPlus,
-} from "lucide-react";
+"use client";
+
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { startDemo } from "@/server/actions/auth";
-import { getSessionUser } from "@/server/session";
+import { useRouter } from "next/navigation";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
-const FEATURES = [
-  {
-    icon: MapIcon,
-    title: "Real routes, not A→B",
-    body: "Any number of stops. Drag to reorder, drop a new stop in the middle, pick train, cab, bus, flight, bike or walk for every leg — with times, stays, notes and a live map.",
-    color: "bg-pop-sky",
-  },
-  {
-    icon: UserPlus,
-    title: "Late joiners, early leavers",
-    body: "Joined on Day 4? You're not charged for Day 1 dinners. Left early? Nothing after your last day. Admins can still include someone on purpose.",
-    color: "bg-pop-mint",
-  },
-  {
-    icon: Radio,
-    title: "Everyone, live",
-    body: "Invite by link, code or QR. Changes show up on everyone's phone instantly, and two people editing at once never overwrite each other.",
-    color: "bg-pop-yellow",
-  },
-  {
-    icon: HandCoins,
-    title: "Fewest payments to settle",
-    body: "Debts are netted across the whole group — circular ones too — into the minimum number of payments. Pay with UPI and mark it done.",
-    color: "bg-pop-pink",
-  },
-  {
-    icon: ChartPie,
-    title: "The trip, in numbers",
-    body: "Close the trip for a report: total and per-person spend, categories, day-by-day trend, and who paid vs who actually consumed.",
-    color: "bg-pop-lilac",
-  },
-  {
-    icon: Sparkles,
-    title: "Exact to the paisa",
-    body: "Splits always add up to the total — equal, exact amounts, shares or percentages — and every balance comes with a “why?” breakdown.",
-    color: "bg-tangerine",
-  },
-];
+type Person = { id: string; name: string };
+type Trip = {
+  id: string;
+  name: string;
+  origin: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  currency: string;
+  joinCode: string;
+};
 
-function HeroCard() {
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, {
+    ...init,
+    headers: { "content-type": "application/json", ...init?.headers },
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error ?? "The request could not be completed.");
+  return body as T;
+}
+
+export default function HomePage() {
+  const router = useRouter();
+  const [person, setPerson] = useState<Person | null>(null);
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const inviteHandled = useRef(false);
+
+  const load = useCallback(async () => {
+    try {
+      const state = await requestJson<{ person: Person | null; trips: Trip[] }>("/api/session");
+      setPerson(state.person);
+      setTrips(state.trips ?? []);
+      setError("");
+      const code = new URLSearchParams(window.location.search).get("join");
+      if (state.person && code && !inviteHandled.current) {
+        inviteHandled.current = true;
+        const joined = await requestJson<{ journeyId: string }>("/api/join", {
+          method: "POST",
+          body: JSON.stringify({ code }),
+        });
+        router.push(`/journey/${joined.journeyId}`);
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not load journeys.");
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
+
+  async function createProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    try {
+      await requestJson("/api/session", {
+        method: "POST",
+        body: JSON.stringify({ name: form.get("name") }),
+      });
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not create your profile.");
+    }
+  }
+
+  async function createTrip(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    try {
+      const result = await requestJson<{ journeyId: string }>("/api/trips", {
+        method: "POST",
+        body: JSON.stringify({
+          name: form.get("name"),
+          origin: form.get("origin"),
+          destination: form.get("destination"),
+          startDate: form.get("startDate"),
+          endDate: form.get("endDate"),
+          currency: form.get("currency"),
+        }),
+      });
+      router.push(`/journey/${result.journeyId}`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not create the journey.");
+    }
+  }
+
+  async function joinTrip(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    try {
+      const result = await requestJson<{ journeyId: string }>("/api/join", {
+        method: "POST",
+        body: JSON.stringify({ code: form.get("code") }),
+      });
+      router.push(`/journey/${result.journeyId}`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not join this journey.");
+    }
+  }
+
+  async function createDemo() {
+    try {
+      const result = await requestJson<{ journeyId: string }>("/api/demo", { method: "POST" });
+      router.push(`/journey/${result.journeyId}`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not create the sample journey.");
+    }
+  }
+
   return (
-    <div className="relative mx-auto w-full max-w-md" aria-hidden>
-      <div className="absolute -top-5 right-2 h-10 w-28 rotate-6 border border-ink/20 bg-pop-yellow/70" />
-      <div className="-rotate-2 rounded-[30px] border border-ink/20 bg-paper p-5 shadow-pop-lg">
-        <div className="flex items-start justify-between border-b border-hairline pb-4">
-          <div>
-            <p className="text-xs font-bold tracking-[0.18em] text-muted-foreground uppercase">
-              Rajasthan · Day 4
+    <main>
+      <div className="wrap">
+        <header className="topbar">
+          <Link className="brand" href="/" aria-label="TripSplit home">
+            <span className="brand-mark">S</span>TripSplit
+          </Link>
+          <span className="eyebrow">Group journeys, made clearer</span>
+        </header>
+        {!person ? (
+          <section className="hero">
+            <div>
+              <div className="eyebrow">A shared travel journal</div>
+              <h1>
+                Make the plan.
+                <br />
+                <em>Keep it fair.</em>
+              </h1>
+              <p className="lede">
+                Bring the route, the people and the shared costs into one place. TripSplit turns the
+                running details into useful next steps, so the group can spend less time sorting
+                things out.
+              </p>
+              <div className="actions">
+                <a className="button" href="#start">
+                  Start a journey <span aria-hidden>↗</span>
+                </a>
+                <a className="button secondary" href="#how">
+                  See how it works
+                </a>
+              </div>
+            </div>
+            <JournalCard />
+          </section>
+        ) : (
+          <section className="dashboard">
+            <div className="dash-head">
+              <div>
+                <div className="eyebrow">Your travel desk</div>
+                <h1>Welcome, {person.name.split(" ")[0]}.</h1>
+                <p className="muted">Pick up a journey or sketch out the next one.</p>
+              </div>
+              <span className="status">Guest profile saved</span>
+            </div>
+            {error && (
+              <p className="notice" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="layout-grid">
+              <section className="panel">
+                <h2 className="serif">Your journeys</h2>
+                {loading ? (
+                  <p className="muted">Loading your saved journeys…</p>
+                ) : trips.length ? (
+                  <div className="trip-list">
+                    {trips.map((trip) => (
+                      <Link className="trip-card" key={trip.id} href={`/journey/${trip.id}`}>
+                        <span>
+                          <h3>{trip.name}</h3>
+                          <span className="muted">
+                            {trip.origin} → {trip.destination} · {trip.startDate} – {trip.endDate}
+                          </span>
+                        </span>
+                        <span className="button small secondary">Open journey ↗</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty" style={{ marginTop: 16 }}>
+                    No journeys yet. Create one, join with an invite code, or{" "}
+                    <button className="text-button" type="button" onClick={createDemo}>
+                      open a sample journey
+                    </button>
+                    .
+                  </div>
+                )}
+              </section>
+              <div className="stack">
+                <section className="panel">
+                  <h2 className="serif">Start a journey</h2>
+                  <form className="form" onSubmit={createTrip}>
+                    <label className="field">
+                      Journey name
+                      <input
+                        required
+                        name="name"
+                        minLength={2}
+                        maxLength={80}
+                        placeholder="Coastal weekend"
+                      />
+                    </label>
+                    <div className="form-row">
+                      <label className="field">
+                        Starting point
+                        <input required name="origin" placeholder="Pune" />
+                      </label>
+                      <label className="field">
+                        Final stop
+                        <input required name="destination" placeholder="Goa" />
+                      </label>
+                    </div>
+                    <div className="form-row">
+                      <label className="field">
+                        First day
+                        <input
+                          required
+                          type="date"
+                          name="startDate"
+                          defaultValue={new Date().toISOString().slice(0, 10)}
+                        />
+                      </label>
+                      <label className="field">
+                        Last day
+                        <input required type="date" name="endDate" />
+                      </label>
+                    </div>
+                    <label className="field">
+                      Base currency
+                      <select name="currency">
+                        <option>INR</option>
+                        <option>USD</option>
+                        <option>EUR</option>
+                        <option>GBP</option>
+                      </select>
+                    </label>
+                    <button className="button" type="submit">
+                      Create journey
+                    </button>
+                  </form>
+                </section>
+                <section className="panel">
+                  <h2 className="serif">Have an invite?</h2>
+                  <form className="form" onSubmit={joinTrip}>
+                    <label className="field">
+                      Journey code
+                      <input
+                        required
+                        name="code"
+                        minLength={8}
+                        maxLength={8}
+                        placeholder="8-character code"
+                      />
+                    </label>
+                    <button className="button secondary" type="submit">
+                      Join the group
+                    </button>
+                  </form>
+                </section>
+              </div>
+            </div>
+          </section>
+        )}
+        {!person && (
+          <>
+            <section id="how" className="section">
+              <div className="section-heading">
+                <div>
+                  <div className="eyebrow">Designed for the group</div>
+                  <h2>One plan. Fewer loose ends.</h2>
+                </div>
+                <p className="muted">Practical decisions, grounded in your journey.</p>
+              </div>
+              <div className="feature-grid">
+                <Feature
+                  icon="⌖"
+                  title="Routes that can change"
+                  body="Keep origin, destination and stops together. Update the travel mode when plans shift."
+                />
+                <Feature
+                  icon="◷"
+                  title="Costs that know the dates"
+                  body="A friend who joins later is not silently assigned costs from before they arrived."
+                />
+                <Feature
+                  icon="↗"
+                  title="A guide that reads the room"
+                  body="Contextual prompts reflect the group's budget, route progress and running balances."
+                />
+              </div>
+            </section>
+            <section id="start" className="section">
+              <div className="layout-grid">
+                <div>
+                  <div className="eyebrow">Get started</div>
+                  <h2 className="serif" style={{ fontSize: 44, margin: "8px 0" }}>
+                    Put a name to the trip.
+                  </h2>
+                  <p className="lede">
+                    A lightweight guest profile keeps your journeys available on this browser.
+                    Invite your group with the journey code.
+                  </p>
+                </div>
+                <section className="panel">
+                  <h2 className="serif">Your travel name</h2>
+                  <form className="form" onSubmit={createProfile}>
+                    <label className="field">
+                      How should your group see you?
+                      <input
+                        name="name"
+                        required
+                        maxLength={48}
+                        autoComplete="name"
+                        placeholder="Your name"
+                      />
+                    </label>
+                    <button className="button orange" type="submit">
+                      Continue as guest
+                    </button>
+                  </form>
+                </section>
+              </div>
+            </section>
+          </>
+        )}
+        {error && !person && (
+          <div className="wrap">
+            <p className="notice" role="alert">
+              {error}
             </p>
-            <p className="mt-1 font-heading text-2xl font-bold">The Rajasthan chapter</p>
           </div>
-          <span className="rounded-full bg-pop-mint px-3 py-1 text-xs font-bold">On the road</span>
-        </div>
-        <div className="mt-5 grid grid-cols-[1fr_auto] items-end gap-4">
-          <div>
-            <p className="text-sm font-semibold text-muted-foreground">Your travel balance</p>
-            <p className="mt-1 font-heading text-5xl font-bold text-cobalt">₹4,900</p>
-            <p className="mt-1 text-sm font-semibold">to receive at the end</p>
-          </div>
-          <div className="size-24 rounded-full border-[10px] border-pop-lilac border-r-pop-yellow bg-cream" />
-        </div>
+        )}
+        <footer className="footer">
+          TripSplit · Group travel planning and expense sharing · Data is stored securely when a
+          database is configured.
+        </footer>
       </div>
-      <div className="mx-5 -mt-3 rotate-1 rounded-2xl border border-ink/20 bg-[#d9e7df] p-4 shadow-pop">
-        <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-sm font-bold">
-          <span className="flex size-9 items-center justify-center rounded-full bg-cobalt text-paper">
-            <TrainFront className="size-4" />
-          </span>
-          <div>
-            <p>Delhi → Jaipur → Ajmer</p>
-            <p className="mt-0.5 text-xs font-semibold text-muted-foreground">
-              Train · Cab · 3 stops
-            </p>
-          </div>
-          <span className="font-heading text-xl">→ Udaipur</span>
-        </div>
-      </div>
-      <Badge
-        variant="pink"
-        tilt="right"
-        className="absolute -top-2 -left-5 h-8 px-3 text-sm shadow-pop-xs"
-      >
-        Neha joined on Day 4
-      </Badge>
-    </div>
+    </main>
   );
 }
 
-export default async function Home() {
-  const user = await getSessionUser();
-  if (user) redirect("/trips");
-
+function Feature({ icon, title, body }: { icon: string; title: string; body: string }) {
   return (
-    <>
-      <SiteHeader user={null} />
-      <main id="main" tabIndex={-1} className="flex-1">
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:pt-16">
-          <div>
-            <div className="mb-5 flex items-center gap-3 text-xs font-bold tracking-[0.16em] text-cobalt uppercase">
-              <span className="h-px w-10 bg-cobalt" />
-              The group travel companion
-            </div>
-            <h1 className="max-w-2xl font-heading text-5xl leading-[0.98] font-bold tracking-[-0.04em] sm:text-6xl lg:text-[4.8rem]">
-              Every stop.
-              <br />
-              Every shared cost.
-              <br />
-              <span className="text-tangerine italic">One clear ending.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 font-medium text-muted-foreground">
-              Build the route together, keep the group ledger close, and settle without guesswork —
-              including the friends who arrive halfway through the story.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <form action={startDemo}>
-                <Button type="submit" size="lg">
-                  <Sparkles /> Try the demo trip
-                </Button>
-              </form>
-              <Button
-                size="lg"
-                variant="outline"
-                render={<Link href="/signin?callbackUrl=/trips/new" />}
-              >
-                Plan your own <ArrowRight />
-              </Button>
-            </div>
-            <p className="mt-3 text-sm font-semibold text-muted-foreground">
-              No account is needed for the Rajasthan demo.
-            </p>
-          </div>
-          <HeroCard />
-        </section>
+    <article className="feature">
+      <span className="icon" aria-hidden>
+        {icon}
+      </span>
+      <h3>{title}</h3>
+      <p>{body}</p>
+    </article>
+  );
+}
 
-        <section className="border-y border-ink/20 bg-paper/80 py-16">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
-              A travel journal that keeps accounts
-            </h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f) => (
-                <li
-                  key={f.title}
-                  className="rounded-[22px] border border-ink/15 bg-cream p-5 shadow-pop-sm"
-                >
-                  <span
-                    className={`mb-3 flex size-11 items-center justify-center rounded-2xl border-2 border-ink ${f.color}`}
-                  >
-                    <f.icon className="size-5" strokeWidth={2.4} />
-                  </span>
-                  <h3 className="text-lg font-extrabold">{f.title}</h3>
-                  <p className="mt-1 text-sm font-semibold text-muted-foreground">{f.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+function JournalCard() {
+  return (
+    <aside className="story" aria-label="Illustration of a group itinerary and shared balance">
+      <div className="story-head">
+        <div>
+          <div className="eyebrow">Field notes · 04 days</div>
+          <h2 className="story-title">The long weekend</h2>
+        </div>
+        <span className="status">In progress</span>
+      </div>
+      <div className="stops-line">
+        <RouteStop index="01" name="Pune" meta="Gathering point" />
+        <div className="route-line" />
+        <RouteStop index="02" name="Mahabaleshwar" meta="Road · 2 nights" />
+        <div className="route-line" />
+        <RouteStop index="03" name="Goa" meta="Final stop · beach day" />
+      </div>
+      <div className="balance-note">
+        <span>
+          <span className="eyebrow">Group costs so far</span>
+          <br />
+          <span className="muted">Shared by 4 companions</span>
+        </span>
+        <strong>₹8,460</strong>
+      </div>
+    </aside>
+  );
+}
 
-        <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-          <div className="flex flex-col items-start gap-5 rounded-[28px] border border-ink/20 bg-[#df9a72] p-6 shadow-pop-lg sm:flex-row sm:items-center sm:justify-between sm:p-10">
-            <div>
-              <h2 className="text-3xl font-extrabold tracking-tight">Going somewhere soon?</h2>
-              <p className="mt-1 font-semibold">
-                Create a trip in under a minute and share the link with your group.
-              </p>
-            </div>
-            <Button size="lg" variant="ink" render={<Link href="/signin?callbackUrl=/trips/new" />}>
-              Start planning <ArrowRight />
-            </Button>
-          </div>
-        </section>
-      </main>
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pb-10 text-sm font-semibold text-muted-foreground sm:px-6">
-        <span>TripKhata — plan together, spend clearly.</span>
-        <Link href="/privacy" className="underline">
-          Privacy
-        </Link>
-      </footer>
-    </>
+function RouteStop({ index, name, meta }: { index: string; name: string; meta: string }) {
+  return (
+    <div className="route-point">
+      <span className="route-dot">{index}</span>
+      <span>
+        <span className="route-name">{name}</span>
+        <br />
+        <span className="route-meta">{meta}</span>
+      </span>
+      <span aria-hidden style={{ color: "var(--green)" }}>
+        ↗
+      </span>
+    </div>
   );
 }

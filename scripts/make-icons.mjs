@@ -2,7 +2,7 @@
 import sharp from "sharp";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-/** The TripKhata sticker: tilted tangerine tile, ink outline + offset shadow, paper-plane arrow. */
+/** The TripSplit sticker: tilted tangerine tile, ink outline + offset shadow, paper-plane arrow. */
 function svg({ size, padding, background }) {
   const s = 100;
   const p = padding; // safe-zone padding (maskable icons need ~10%+)

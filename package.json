@@ -1,5 +1,5 @@
 {
-  "name": "tripkhata",
+  "name": "tripsplit",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -68,7 +68,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Collaborative group trip planner with multi-stop routes and smart expense settlement",
+  "description": "A collaborative travel journal with context-aware trip guidance and fair expense sharing",
   "engines": {
     "node": ">=22"
   }

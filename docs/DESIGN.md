@@ -1,4 +1,4 @@
-# TripKhata design system — "Travel Journal"
+# TripSplit design system — "Travel Journal"
 
 The Travel Journal direction replaces the original sticker-pop interface with a calmer, more distinctive travel editorial style.
 
@@ -52,8 +52,7 @@ Rules:
 - Small status labels are used for live, demo and closed states.
 - Dialog and drawer surfaces remain paper-toned and responsive.
 
-## Public URLs
+## Availability
 
-- Live app: https://tripsplit-gdg.azurewebsites.net
-- Demo: https://tripsplit-gdg.azurewebsites.net/demo
-- GitHub: https://github.com/omronte/tripsplit-gdg-hackathon
+- Repository: https://github.com/omronte/tripsplit-gdg-hackathon
+- No live deployment is configured yet.

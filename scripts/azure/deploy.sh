@@ -11,7 +11,7 @@ cd "$(dirname "$0")/../.."
 export MSYS_NO_PATHCONV=1
 az() { command az "$@" | tr -d '\r'; }
 
-RG=rg-tripkhata
+RG=rg-tripsplit
 APP=tripsplit-gdg
 SITE="https://$APP.azurewebsites.net"
 
